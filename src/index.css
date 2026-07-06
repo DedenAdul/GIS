@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+@theme {
+  --color-app-bg: #0A0A0A;
+  --color-app-panel: #111111;
+  --color-app-accent: #FF3B00;
+  --color-app-border: #222222;
+  --color-app-text: #888888;
+  --color-app-text-dark: #E5E5E5;
+  --font-sans: "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Hide scrollbar for carousel */
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.8); opacity: 0.8; }
+  100% { opacity: 0; transform: scale(2.5); }
+}
+.animate-pulse-ring {
+  animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}

@@ -1,0 +1,55 @@
+import { Hammer, Tractor, Coffee, Target, Bird } from 'lucide-react';
+import { POI } from './types';
+
+export const poiData: POI[] = [
+  {
+    id: 'blacksmith',
+    title: 'Pandai Besi',
+    category: 'Budaya',
+    icon: Hammer,
+    x: 25,
+    y: 30,
+    distance: '2.5 km',
+    time: '45 min',
+  },
+  {
+    id: 'goat_farm',
+    title: 'Peternakan Kambing',
+    category: 'Peternakan',
+    icon: Tractor,
+    x: 40,
+    y: 45,
+    distance: '1.2 km',
+    time: '20 min',
+  },
+  {
+    id: 'coffee_farm',
+    title: 'Kebun Kopi',
+    category: 'Perkebunan',
+    icon: Coffee,
+    x: 30,
+    y: 60,
+    distance: '3.0 km',
+    time: '55 min',
+  },
+  {
+    id: 'martial_arts',
+    title: 'Pencak Silat',
+    category: 'Budaya',
+    icon: Target,
+    x: 65,
+    y: 35,
+    distance: '1.8 km',
+    time: '30 min',
+  },
+  {
+    id: 'birdwatching',
+    title: 'Pengamatan Burung',
+    category: 'Wisata',
+    icon: Bird,
+    x: 75,
+    y: 70,
+    distance: '4.5 km',
+    time: '1.5 jam',
+  },
+];
