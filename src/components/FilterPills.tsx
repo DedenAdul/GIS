@@ -1,31 +1,40 @@
+import React from 'react';
 import { Map, Home, Tent } from 'lucide-react';
 
-export function FilterPills() {
+interface FilterPillsProps {
+  activeFilter: string;
+  onChange: (filter: string) => void;
+}
+
+export const FilterPills: React.FC<FilterPillsProps> = ({ activeFilter, onChange }) => {
   const filters = [
-    { label: 'Wisata', icon: Map, active: true },
-    { label: 'Vila', icon: Home, active: false },
-    { label: 'Homestay', icon: Tent, active: false },
+    { id: 'wisata', label: 'WISATA', Icon: Map },
+    { id: 'vila', label: 'VILA', Icon: Home },
+    { id: 'homestay', label: 'HOMESTAY', Icon: Tent }
   ];
 
   return (
-    <div className="flex gap-2 mt-2 mb-6 justify-center">
-      {filters.map((filter) => {
-        const Icon = filter.icon;
+    <div className="flex justify-center gap-2 md:gap-4 mt-4 md:mt-6 px-1">
+      {filters.map(({ id, label, Icon }) => {
+        const isActive = activeFilter === id;
         return (
           <button
-            key={filter.label}
-            className="px-6 py-2.5 rounded-full text-[11px] flex items-center gap-2 border transition-colors font-semibold uppercase tracking-[0.2em] shadow-lg backdrop-blur-md"
-            style={{
-              backgroundColor: filter.active ? 'var(--color-app-text-dark)' : 'rgba(17, 17, 17, 0.6)',
-              color: filter.active ? 'var(--color-app-bg)' : 'var(--color-app-text-dark)',
-              borderColor: filter.active ? 'var(--color-app-text-dark)' : 'var(--color-app-border)',
-            }}
+            key={id}
+            onClick={() => onChange(id)}
+            className={`
+              /* Class cursor-pointer ditambahkan di bawah ini */
+              cursor-pointer flex items-center gap-1.5 md:gap-2 px-3.5 md:px-6 py-2 md:py-2.5 rounded-full text-[10px] md:text-xs font-bold tracking-widest transition-all duration-300 border whitespace-nowrap
+              ${isActive 
+                ? 'bg-white text-black border-white' 
+                : 'bg-transparent text-gray-300 border-gray-600 hover:border-gray-400 hover:text-white' 
+              }
+            `}
           >
-            <Icon size={12} />
-            {filter.label}
+            <Icon size={14} strokeWidth={2.5} />
+            {label}
           </button>
         );
       })}
     </div>
   );
-}
+};

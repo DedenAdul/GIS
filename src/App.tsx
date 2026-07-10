@@ -1,41 +1,50 @@
-import { useState } from 'react';
-import { PhysicsBackground } from './components/PhysicsBackground';
-import { TopNav } from './components/TopNav';
+import { useState, useMemo } from 'react';
 import { MapPin } from './components/MapPin';
-import { MetricsWidget } from './components/MetricsWidget';
+import { InfoPanel } from './components/InfoPanel';
 import { POICarousel } from './components/POICarousel';
 import { FilterPills } from './components/FilterPills';
+import { TopNav } from './components/TopNav';
 import { poiData } from './data';
 
 export default function App() {
-  const [activePOIId, setActivePOIId] = useState<string | null>(poiData[0].id);
+  const [activePOIId, setActivePOIId] = useState<string | null>(null);
+  
+  const [activeFilter, setActiveFilter] = useState<string>('wisata');
+
+  const filteredPOIs = useMemo(() => {
+    return poiData.filter(poi => poi.type === activeFilter);
+  }, [activeFilter]);
+
   const activePOI = poiData.find(p => p.id === activePOIId) || null;
 
+  const handleFilterChange = (newFilter: string) => {
+    setActiveFilter(newFilter);
+    setActivePOIId(null); // Tutup info panel kalau lagi buka
+  };
+
   return (
-    <div 
-      className="h-screen w-screen overflow-hidden relative font-sans"
-      style={{ backgroundColor: 'var(--color-app-bg)' }}
-    >
-      {/* 3D Map Background with mix-blend-mode to inherit the theme colors while showing the map */}
-      <div className="absolute inset-0 w-full h-full z-0 opacity-40">
+    <div className="h-dvh w-screen overflow-hidden relative font-sans bg-[#0a0a0a]">
+      
+      {/* BACKGROUND PETA */}
+      <div className="absolute inset-0 w-full h-full z-0" onClick={() => setActivePOIId(null)}>
         <img 
-          src="https://lh3.googleusercontent.com/aida/AP1WRLuSzGn0LAFI9BkLjTIgMYJEdaFKBGv9_jDto5FWxQuObouTXXu6aDYy6ZqVstpZFwqmVlCsmVzRGeGN-RycUGfnvPFrfg4wPDh2faYmHjm2VhlvsEIUuUA9EygsruyPZUASke_mPkFjC1taSHjgGruXp0FqjIdteKXZyh0BcL5_4Ve1TD8cRU2EeRE3b_lAKK9geea4bfPwA6Kcud7xHwq8WpXex8DwzLbGB7aKmWAsQUu1NOiXWs0cZxo" 
-          alt="Desa Sugihmukti 3D Map" 
-          className="w-full h-full object-cover grayscale mix-blend-multiply"
+          src="https://images.unsplash.com/photo-1504681869696-d977211a5f4c?q=80&w=1920&auto=format&fit=crop" 
+          alt="Peta Desa Sugihmukti" 
+          
+          className="w-full h-full object-cover grayscale opacity-40 mix-blend-lighten"
         />
-        <div 
-          className="absolute inset-0 bg-gradient-to-t"
-          style={{
-            backgroundImage: 'linear-gradient(to top, rgba(10, 10, 10, 1), transparent)'
-          }}
-        />
+        
+        {/* Tambahan gradient halus supaya tulisan di bawah tetap terbaca jelas */}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-transparent to-transparent opacity-80" />
       </div>
 
-      <PhysicsBackground />
+      <TopNav />
 
-      {/* Map Pins */}
-      <div className="absolute inset-0 z-10 pointer-events-none">
-        {poiData.map((poi, index) => (
+      {/* 3. RENDER MARKER PETA (Pakai data yang sudah disaring: filteredPOIs) */}
+      {/* PENTING: area pin dibatasi top (navbar) & bottom (carousel+filter) supaya di HP */}
+      {/* label pin tidak ketiban/nembus ke panel bawah seperti di screenshot */}
+      <div className="absolute inset-x-0 top-16 md:top-20 bottom-[180px] md:bottom-0 z-10 pointer-events-none">
+        {filteredPOIs.map((poi, index) => (
           <div key={poi.id} className="pointer-events-auto">
             <MapPin 
               poi={poi}
@@ -47,18 +56,26 @@ export default function App() {
         ))}
       </div>
 
-      <TopNav />
-      <MetricsWidget activePOI={activePOI} />
+      {/* PANEL INFORMASI */}
+      <InfoPanel poi={activePOI} onClose={() => setActivePOIId(null)} />
 
-      {/* Bottom Controls */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 px-4 pb-2">
-        <POICarousel 
-          pois={poiData}
-          activeId={activePOIId}
-          onSelect={setActivePOIId}
-        />
-        <FilterPills />
-      </div>
+      {/* 4. MENU BAWAH & TOMBOL FILTER */}
+{!activePOI && (
+  <div className="fixed bottom-6 left-0 right-0 z-30 px-3 md:px-4 pb-2 transition-all">
+    
+    {/* Mengurangi margin-top dari mt-8 menjadi mt-4 agar lebih rapat */}
+    <FilterPills 
+      activeFilter={activeFilter} 
+      onChange={handleFilterChange} 
+    />
+
+    <div className="mt-4">
+      <POICarousel pois={filteredPOIs} activeId={activePOIId} onSelect={setActivePOIId} />
+    </div>
+    
+  </div>
+)}
+      
     </div>
   );
 }

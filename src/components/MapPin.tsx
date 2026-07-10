@@ -1,58 +1,59 @@
-import { POI } from '../types';
+import React from 'react';
 
 interface MapPinProps {
-  poi: POI;
+  poi: any;
   isActive: boolean;
   onClick: () => void;
   index: number;
 }
 
-export function MapPin({ poi, isActive, onClick, index }: MapPinProps) {
-  const Icon = poi.icon;
-  
+export const MapPin: React.FC<MapPinProps> = ({ poi, isActive, onClick }) => {
+  const namaTempat = poi.name || poi.title || "Nama Tidak Ditemukan";
+
   return (
-    <div 
-      className="absolute transform -translate-x-1/2 -translate-y-full cursor-pointer z-10 transition-transform duration-300 hover:scale-110 hover:z-50"
-      style={{ top: `${poi.y}%`, left: `${poi.x}%` }}
+    <div
+      className="absolute flex flex-col items-center cursor-pointer group"
+      style={{
+        left: `${poi.x}%`,
+        top: `${poi.y}%`,
+        transform: 'translate(-50%, -40px)', 
+        zIndex: isActive ? 50 : 10,
+      }}
       onClick={onClick}
     >
-      <div className="relative flex flex-col items-center group">
-        {/* Pulse Ring */}
-        <div 
-          className="absolute -inset-4 rounded-full animate-pulse-ring"
-          style={{ 
-            backgroundColor: 'var(--color-app-accent)', 
-            animationDelay: `${index * 0.5}s` 
-          }}
-        />
-        
-        {/* Pin Body */}
-        <div 
-          className={`relative w-8 h-8 rounded-full flex items-center justify-center shadow-lg transition-colors duration-300 ${
-            isActive ? 'text-[var(--color-app-bg)]' : 'text-[var(--color-app-text-dark)]'
-          } border border-[var(--color-app-border)]`}
-          style={{
-            backgroundColor: isActive ? 'var(--color-app-accent)' : 'rgba(17, 17, 17, 0.8)',
-          }}
-        >
-          <Icon size={16} />
-        </div>
-        
-        {/* Tooltip */}
-        <span 
-          className={`mt-2 px-3 py-1 rounded-full text-[10px] uppercase tracking-[0.2em] font-semibold whitespace-nowrap shadow-lg border transition-opacity duration-300 ${
-            isActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
-          }`}
-          style={{
-            backgroundColor: 'rgba(17, 17, 17, 0.9)',
-            color: 'var(--color-app-text-dark)',
-            borderColor: 'var(--color-app-border)',
-            backdropFilter: 'blur(8px)'
-          }}
-        >
-          {poi.title}
-        </span>
+      
+      {/* ICON POINTER */}
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        className={`
+          w-10 h-10 origin-bottom
+          ${isActive 
+            /* Marker Aktif: Warna Biru (blue-500) + Animasi Pop + Glow Biru */
+            ? 'fill-blue-500 animate-marker-pop drop-shadow-[0_0_12px_rgba(59,130,246,0.6)]' 
+            /* Marker Tidak Aktif: Warna Merah (red-500) */
+            : 'fill-red-500 drop-shadow-md transition-transform duration-300 hover:scale-110'
+          }
+        `}
+      >
+        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+      </svg>
+
+      {/* LABEL NAMA TEMPAT (TANPA BACKGROUND) */}
+      <div className={`
+        absolute top-11 mt-1 text-xs font-black whitespace-nowrap transition-all duration-300 pointer-events-none 
+        /* Bayangan pada teks agar tetap terbaca meski tanpa background */
+        drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]
+        ${isActive 
+          /* Teks Aktif: Warna Biru Muda dan muncul penuh */
+          ? 'opacity-100 translate-y-0 text-blue-400' 
+          /* Teks Tidak Aktif: Warna Putih, tersembunyi, muncul saat di-hover */
+          : 'opacity-0 -translate-y-2 text-white group-hover:opacity-100 group-hover:translate-y-0'
+        }
+      `}>
+        {namaTempat}
       </div>
+
     </div>
   );
-}
+};  
